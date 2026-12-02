@@ -168,7 +168,7 @@ pip install numpy pandas scipy statsmodels pingouin scikit-learn matplotlib seab
   > **【角色】**：食品试验设计导师。  
   > **【数据输入】**：读取 `data/ch1_sec1_principles_demo.csv`（使用兼容 utf-8 和 gbk 的安全读取方式）。  
   > **【处理逻辑】**：1. 先将同一发酵罐的 3 列技术重复（`Tech_Rep1~3`）求均值，合并为代表真实生物学重复的列 `Lactic_Acid_Mean`；2. 利用随机数生成器演示如何为 18 个样品生成完全随机化的上机检测顺序号 `Random_Test_Order`；3. 绘制带区组（`Batch`）着色对比的散点箱线图，直观展示批次背景波动与真实处理效应。  
-  > **【输出要求】**：导出规整后的生物学重复表至 `data/ch1_sec1_bio_replicates.csv`（编码 `utf-8-sig`），保存 600 DPI 图表至 `scripts/ch1_sec1_principles_plot.png`。
+  > **【输出要求】**：导出规整后的生物学重复表至 `outputs/ch1_sec1_bio_replicates.csv`（编码 `utf-8-sig`），保存 600 DPI 图表至 `outputs/ch1_sec1_principles_plot.png`。
 
 ---
 
@@ -192,7 +192,7 @@ pip install numpy pandas scipy statsmodels pingouin scikit-learn matplotlib seab
   > **【角色】**：科研数据规整专家。  
   > **【数据输入】**：读取宽表 `data/ch1_sec2_tidy_wide.csv`。  
   > **【操作逻辑】**：1. 使用 `pd.melt()` 将宽表重塑为标准 Tidy 长表；2. 再演示如何用 `pd.pivot()` 将长表还原回宽表；3. 基于 Tidy 长表，调用 `seaborn.catplot` 一行代码绘制 4 项抗氧化指标的分面箱线叠加散点图（设置中文字体防乱码）。  
-  > **【输出要求】**：导出 Tidy 长表 `data/ch1_sec2_tidy_long.csv`，保存 600 DPI 分面图 `scripts/ch1_sec2_tidy_facet.png`。
+  > **【输出要求】**：导出 Tidy 长表 `outputs/ch1_sec2_tidy_long.csv`，保存 600 DPI 分面图 `outputs/ch1_sec2_tidy_facet.png`。
 
 ---
 
@@ -213,7 +213,7 @@ pip install numpy pandas scipy statsmodels pingouin scikit-learn matplotlib seab
   > **【角色】**：生物医药数据质控专家。  
   > **【数据输入】**：读取 `data/ch1_sec3_cleaning_raw.csv`。  
   > **【清洗逻辑】**：1. 统计各列缺失值个数，按 `Group` 分组使用组内中位数插补缺失值；2. 编写对比函数，同时用 $3\sigma$ 原则和 $1.5\times\text{IQR}$ 准则筛查离群值，在终端打印两种方法检出的异常样本编号对比表；3. 绘制清洗前后的箱线散点对比图。  
-  > **【输出要求】**：导出清洗后数据 `data/ch1_sec3_cleaned.csv` 与离群点诊断表，保存 600 DPI 对比图 `scripts/ch1_sec3_outlier_check.png`。
+  > **【输出要求】**：导出清洗后数据 `outputs/ch1_sec3_cleaned.csv` 与离群点诊断表，保存 600 DPI 对比图 `outputs/ch1_sec3_outlier_check.png`。
 
 ---
 
@@ -221,6 +221,5 @@ pip install numpy pandas scipy statsmodels pingouin scikit-learn matplotlib seab
 
 1. **环境搭建打卡任务**：在个人电脑完成 Miniconda、`stats_env` 环境及 Trae IDE 的安装配置，运行 `module1_part0_env_check.py` 输出带中文标题的测试图。
 2. **课后作业数据集**：
-   * `data/ch1_hw_sec1_replicates.csv`：发酵罐技术重复与生物学重复规整练习；
    * `data/ch1_hw_sec2_wide_table.csv`：茶叶 6 种儿茶素组分宽表转 Tidy 长表与分面绘图练习；
    * `data/ch1_hw_sec3_dirty_data.csv`：含缺失值与极端值的果蔬农残检测数据清洗与 IQR 诊断练习。

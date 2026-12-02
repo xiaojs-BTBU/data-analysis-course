@@ -9,7 +9,7 @@
                      APA 第七版标准三线表，并绘制符合 SCI 期刊双栏尺寸规范的 600 DPI 复合图版 (Figure 1 Panel A+B)；
           3. 第三节：基于统计计算结果，按“五步走数据叙述法”自动合成中英双语 Results & Discussion 段落，
                      并调用 python-docx 一键导出包含【统计方法 + 原生APA三线表 + 600 DPI高清图 + 结果分析】
-                     的完整 Word 论文示范手稿 (data/ch9_sample_manuscript_section.docx)！
+                     的完整 Word 论文示范手稿 (outputs/ch9_sample_manuscript_section.docx)！
 ================================================================================
 """
 
@@ -47,9 +47,8 @@ plt.rcParams['ps.fonttype'] = 42
 
 
 def generate_chapter9_datasets():
-    """生成第九章课堂示范数据集与课后作业数据集（保存在 data/ 文件夹中）"""
-    os.makedirs("data", exist_ok=True)
-    os.makedirs("scripts", exist_ok=True)
+    """生成第九章课堂示范数据集与课后作业数据集（全部写入 outputs/ 文件夹）"""
+    os.makedirs("outputs", exist_ok=True)
     np.random.seed(202609)
 
     # 1. 第一节：不同科研场景的 Statistical Analysis 写作五要素自检清单
@@ -87,7 +86,7 @@ def generate_chapter9_datasets():
             "要素5_软件与包版本": "Python 3.10 (scikit-learn v1.3, seaborn v0.13)"
         }
     ])
-    df_checklist.to_csv("data/ch9_sec1_methods_checklist.csv", index=False, encoding="utf-8-sig")
+    df_checklist.to_csv("outputs/ch9_sec1_methods_checklist.csv", index=False, encoding="utf-8-sig")
 
     # 2. 第二节课堂示范数据：不同超声辅助提取功率对植物多酚提取物理化与抗氧化指标的影响 (每组 n=4 独立生物学重复)
     # 体现“先升后降”的抛物线科学规律（350W 达峰值，500W 因超声空化局部高温与羟自由基引发热敏多酚氧化降解）
@@ -110,7 +109,7 @@ def generate_chapter9_datasets():
                 "ABTS_Scavenging_pct": np.round(np.random.normal(abts_m, abts_s), 2)
             })
     df_sec2 = pd.DataFrame(rows_sec2)
-    df_sec2.to_csv("data/ch9_sec2_table_and_fig_raw.csv", index=False, encoding="utf-8-sig")
+    df_sec2.to_csv("outputs/ch9_sec2_table_and_fig_raw.csv", index=False, encoding="utf-8-sig")
 
     # 3. 第三节示范数据：双因素贮藏交互效应数据（用于展示如何在论文中同时报告主效应与简单效应）
     rows_sec3 = []
@@ -134,7 +133,7 @@ def generate_chapter9_datasets():
                     "Replicate": rep,
                     "POV_meq_kg": np.round(np.random.normal(base_pov, 0.35), 2)
                 })
-    pd.DataFrame(rows_sec3).to_csv("data/ch9_sec3_storage_interaction.csv", index=False, encoding="utf-8-sig")
+    pd.DataFrame(rows_sec3).to_csv("outputs/ch9_sec3_storage_interaction.csv", index=False, encoding="utf-8-sig")
 
     # 4. 第九章课后作业数据：4种益生菌发酵蓝莓汁的理化与感官品质数据 (ch9_hw_fermentation_study.csv)
     hw_strains = [
@@ -154,7 +153,7 @@ def generate_chapter9_datasets():
                 "SOD_Activity_U_mL": np.round(np.random.normal(sod_m, sod_s), 2),
                 "Sensory_Score": np.round(np.random.normal(sens_m, sens_s), 2)
             })
-    pd.DataFrame(rows_hw).to_csv("data/ch9_hw_fermentation_study.csv", index=False, encoding="utf-8-sig")
+    pd.DataFrame(rows_hw).to_csv("outputs/ch9_hw_fermentation_study.csv", index=False, encoding="utf-8-sig")
 
 
 def compute_tukey_cld(df, group_col, val_col, group_order, alpha=0.05):
@@ -233,8 +232,8 @@ def run_chapter9_pipeline():
     print("=" * 78)
 
     generate_chapter9_datasets()
-    df_raw = pd.read_csv("data/ch9_sec2_table_and_fig_raw.csv")
-    df_inter = pd.read_csv("data/ch9_sec3_storage_interaction.csv")
+    df_raw = pd.read_csv("outputs/ch9_sec2_table_and_fig_raw.csv")
+    df_inter = pd.read_csv("outputs/ch9_sec3_storage_interaction.csv")
 
     group_order = ["Control (0 W)", "UAE-200W", "UAE-350W", "UAE-500W"]
     metrics_info = [
@@ -256,8 +255,8 @@ def run_chapter9_pipeline():
         apa_dict[col_label.replace("\n", " ")] = formatted_col
 
     df_apa_table = pd.DataFrame(apa_dict)
-    df_apa_table.to_csv("data/ch9_sec2_apa_three_line_table.csv", index=False, encoding="utf-8-sig")
-    print("\n[第二节] 自动生成的 APA 第七版标准三线表 (已导出至 data/ch9_sec2_apa_three_line_table.csv)：")
+    df_apa_table.to_csv("outputs/ch9_sec2_apa_three_line_table.csv", index=False, encoding="utf-8-sig")
+    print("\n[第二节] 自动生成的 APA 第七版标准三线表 (已导出至 outputs/ch9_sec2_apa_three_line_table.csv)：")
     print(df_apa_table.to_string(index=False))
 
     # 2. 绘制符合 SCI 期刊双栏尺寸规范的 600 DPI 复合图版 (Figure 1: Panel A 抗氧化指标双轴/分面对比 + Panel B 双因素贮藏交互效应)
@@ -310,7 +309,7 @@ def run_chapter9_pipeline():
     sns.despine(ax=ax2, top=True, right=True)
 
     plt.tight_layout(pad=1.5, w_pad=2.2)
-    fig_out_path = "scripts/ch9_sec2_publication_figure.png"
+    fig_out_path = "outputs/ch9_sec2_publication_figure.png"
     plt.savefig(fig_out_path, dpi=600, bbox_inches="tight")
     plt.close()
     print(f"[第二节] 600 DPI 出版级复合图版 (无同质重复) 已保存至: {fig_out_path}")
@@ -345,7 +344,7 @@ def run_chapter9_pipeline():
     sns.despine(ax=ax_bad, top=True, right=True)
     sns.despine(ax=ax_good, top=True, right=True)
     plt.tight_layout(pad=1.5)
-    plt.savefig("scripts/ch9_sec1_bad_vs_good_chart.png", dpi=600, bbox_inches="tight")
+    plt.savefig("outputs/ch9_sec1_bad_vs_good_chart.png", dpi=600, bbox_inches="tight")
     plt.close()
 
     # 4. 调用 python-docx 自动生成包含【Materials & Methods + 原生三线表 + 600 DPI 图 + Results】的 Word 论文示范手稿
@@ -488,7 +487,7 @@ def run_chapter9_pipeline():
     )
     set_docx_run_font(r_res, font_zh="宋体", size_pt=10.5)
 
-    docx_out = "data/ch9_sample_manuscript_section.docx"
+    docx_out = "outputs/ch9_sample_manuscript_section.docx"
     doc.save(docx_out)
     print(f"[第三节] 含【统计方法 + 原生APA三线表 + 600 DPI高清图 + 五步走结果分析】的 Word 示范手稿已生成: {docx_out}")
 

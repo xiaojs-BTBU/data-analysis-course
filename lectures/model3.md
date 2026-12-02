@@ -13,7 +13,7 @@
 
 在第二章中，我们学会了“两组之间”的对比。但在真实的食品与生物科研课题中，我们的实验往往有 **3 个或更多处理组**（例如：空白组、低剂量组、中剂量组、高剂量组、阳性药对照组），或者**同时考察两个因素**（例如：不同杀菌温度 $\times$ 不同包装材料）。
 
-很多同学遇到 4 个组时，直接拿两独立样本 $t$ 检验两两比了 6 次，或者在论文图表上标了显著性字母 `a, b, ab, c` 却说不清 `ab` 到底代表什么，甚至用传统的实心“炸药柱状图”掩盖了真实数据分布。
+很多同学遇到 4 个组时，直接拿两独立样本 $t$ 
 
 本章彻底帮你打通多组比较的统计任督二脉：用 **`pingouin`** 一行代码跑出单因素/双因素 ANOVA 与 Welch's ANOVA，用自动化算法一键算出多重比较字母标记（`a, b, ab, c`），并画出 Nature 期刊推崇的**复合云雨图（Raincloud Plot）**！本章拆解为三大递进小节，**依次配备 3 套完全独立的合成科研数据集**：
 
@@ -58,7 +58,7 @@
   > **【角色】**：食品生物统计导师。  
   > **【数据输入】**：读取 `data/ch3_sec1_one_and_twoway.csv`。  
   > **【分析逻辑】**：1. 使用 `pg.anova()` 和 `pg.welch_anova()` 执行单因素方差分析；2. 使用 `pg.anova(data, dv='POV', between=['Temp', 'Package'])` 一行代码执行双因素方差分析，输出包含主效应、交互效应、自由度、F 值、p 值及偏 $\eta^2$（效应量 `np2`）的标准三线表；3. 绘制带 95% 置信误差棒的双因素交互效应折线图（Interaction Plot）。  
-  > **【输出要求】**：导出单/双因素 ANOVA 三线表 CSV，保存 600 DPI 交互曲线图 `scripts/ch3_sec1_interaction_plot.png`。
+  > **【输出要求】**：导出单/双因素 ANOVA 三线表 CSV，保存 600 DPI 交互曲线图 `outputs/ch3_sec1_interaction_plot.png`。
 
 * **Python 权威双轨实现片段**：
   ```python
@@ -111,7 +111,7 @@
   > **【角色】**：统计多重比较算法专家。  
   > **【数据输入】**：读取 `data/ch3_sec2_posthoc_letters.csv`。  
   > **【分析逻辑】**：1. 分别运行 `pg.pairwise_tukey()`、`pg.pairwise_gameshowell()` 和 Bonferroni 校正的 `pg.pairwise_tests()`，对比三种事后检验的校正 p 值差异；2. 编写通用的紧凑字母显示（CLD）自动推导函数：输入各组均值排序与两两比较显著性矩阵，自动算出每组对应的字母标记（`a, ab, b, c`）；3. 输出带字母标记的 `Mean ± SD` 标准三线表（如 `1.45 ± 0.12 a`）。  
-  > **【输出要求】**：导出多重比较矩阵与带字母三线表 `data/ch3_sec2_cld_table.csv`。
+  > **【输出要求】**：导出多重比较矩阵与带字母三线表 `outputs/ch3_sec2_cld_table.csv`。
 
 ---
 
@@ -136,7 +136,7 @@
   > **【角色】**：Nature 期刊级科研数据可视化专家。  
   > **【数据输入】**：读取 `data/ch3_sec3_raincloud_data.csv`。  
   > **【绘图逻辑】**：1. 对 `EAI` 执行单因素 ANOVA 与 Tukey HSD 多重比较，自动算出 6 个处理组的显著性字母标记（a, b, c...）；2. 使用 `matplotlib` 与 `seaborn` 组合绘制高颜值复合云雨图（半小提琴核密度块 + 白色窄箱线图 + 半透明带黑边抖动散点）；3. 在每组最高点上方固定间距处自动标注粗体显著性字母，采用色盲友好的科学配色（如 `Set2` 或 ` Viridis`），去除多余上右边框。  
-  > **【输出要求】**：导出 600 DPI 矢量级 PNG 与 PDF 图表 `scripts/ch3_sec3_raincloud_plot.png`。
+  > **【输出要求】**：导出 600 DPI 矢量级 PNG 与 PDF 图表 `outputs/ch3_sec3_raincloud_plot.png`。
 
 ---
 

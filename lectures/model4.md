@@ -54,7 +54,7 @@
   > **【角色】**：食品风味与理化关联分析专家。  
   > **【数据输入】**：读取 `data/ch4_sec1_correlation.csv`。  
   > **【分析逻辑】**：1. 使用 `pg.pairwise_corr()` 一行代码批量计算所有指标间的 Pearson 和 Spearman 相关系数、精确 p 值与 95% 置信区间；2. 构建 6x6 相关系数矩阵与显著性星号矩阵（`* p<0.05, ** p<0.01, *** p<0.001`）；3. 绘制 SCI 顶刊风格的下三角相关性热图（使用 `RdBu_r` 冷暖发散色阶，格内同时标注相关系数与星号）。  
-  > **【输出要求】**：导出相关分析汇总表 `data/ch4_sec1_corr_table.csv`，保存 600 DPI 热图 `scripts/ch4_sec1_corr_heatmap.png`。
+  > **【输出要求】**：导出相关分析汇总表 `outputs/ch4_sec1_corr_table.csv`，保存 600 DPI 热图 `outputs/ch4_sec1_corr_heatmap.png`。
 
 * **Python 权威双轨实现片段**：
   ```python
@@ -104,7 +104,7 @@
   > **【角色】**：计量回归建模专家。  
   > **【数据输入】**：读取 `data/ch4_sec2_regression_vif.csv`。  
   > **【分析逻辑】**：1. 使用 `pg.linear_regression()` 和 `statsmodels` 先拟合 `Total_Phenols` 对 `DPPH_Rate` 的一元线性回归，绘制带 95% 置信区间和 95% 预测区间的散点拟合图；2. 拟合全变量多元线性回归，计算每个自变量的 VIF 值，展示 `Catechin_Deriv` 与 `Total_Phenols` 严重共线性（$\text{VIF}>10$）导致的系数失真；3. 剔除冗余共线性变量后重新拟合最优多元回归方程，并绘制标准残差诊断四合一图。  
-  > **【输出要求】**：导出共线性整改前后的回归对比三线表 `data/ch4_sec2_regression_table.csv`，保存 600 DPI 残差四合一图 `scripts/ch4_sec2_residual_diagnostics.png`。
+  > **【输出要求】**：导出共线性整改前后的回归对比三线表 `outputs/ch4_sec2_regression_table.csv`，保存 600 DPI 残差四合一图 `outputs/ch4_sec2_residual_diagnostics.png`。
 
 ---
 
@@ -131,7 +131,7 @@
   > **【角色】**：食品化学动力学与预测微生物学建模专家。  
   > **【数据输入】**：读取 `data/ch4_sec3_kinetics_growth.csv`。  
   > **【分析逻辑】**：1. 定义一级反应与二级反应动力学函数，调用 `scipy.optimize.curve_fit` 拟合花青素热降解数据，计算速率常数 $k$、参数标准误、半衰期 $t_{1/2}$、$R^2$ 与 RMSE；2. 定义 Logistic 与修正 Gompertz 方程拟合植物乳杆菌生长曲线，求取最大菌浓 $K$、最大生长速率 $\mu_m$ 和延滞期 $\lambda$；3. 基于雅可比矩阵或残差标准差绘制带 95% 置信带的双联动力学拟合大图，图内用文本框标注拟合方程与参数。  
-  > **【输出要求】**：导出动力学模型参数对比三线表 `data/ch4_sec3_kinetic_params.csv`，保存 600 DPI 动力学图 `scripts/ch4_sec3_kinetic_curves.png`。
+  > **【输出要求】**：导出动力学模型参数对比三线表 `outputs/ch4_sec3_kinetic_params.csv`，保存 600 DPI 动力学图 `outputs/ch4_sec3_kinetic_curves.png`。
 
 * **Python 权威实现片段**：
   ```python

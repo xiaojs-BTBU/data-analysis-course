@@ -1,0 +1,3 @@
+﻿Veg_ID,Group,Metric,Value,IQR_Bounds,Detected_by_IQR,3Sigma_Bounds,Detected_by_3Sigma
+W06,Greenhouse,Pesticide_A,495.0,"[37.5, 79.5]",是 (Yes),"[-285.7, 473.2]",是 (Yes)
+W18,Open_Field,Nitrate_mg_kg,4200.0,"[1075.8, 2588.4]",是 (Yes),"[-277.3, 4224.2]",否 (漏检!)

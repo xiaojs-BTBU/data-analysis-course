@@ -25,6 +25,8 @@ sns.set_theme(style="ticks", font_scale=1.06)
 plt.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei', 'Noto Sans CJK JP', 'Droid Sans Fallback', 'Arial Unicode MS', 'DejaVu Sans']
 plt.rcParams['axes.unicode_minus'] = False
 plt.rcParams['pdf.fonttype'] = 42
+# 项目约定：所有输出统一写入 outputs/，目录不存在时自动创建
+os.makedirs("outputs", exist_ok=True)
 
 
 def read_csv_safe(filepath):
@@ -101,7 +103,7 @@ def run_section1_pca_scaling():
         "Variance_Explained (%)": np.round(ratio_scaled, 2),
         "Cumulative_Variance (%)": np.round(cum_ratio, 2)
     })
-    pca_tbl.to_csv("data/ch6_sec1_pca_variance_table.csv", index=False, encoding='utf-8-sig')
+    pca_tbl.to_csv("outputs/ch6_sec1_pca_variance_table.csv", index=False, encoding='utf-8-sig')
 
     # 绘制主成分碎石图 (Scree Plot)
     fig, ax1 = plt.subplots(figsize=(7.2, 4.4), dpi=150)
@@ -118,9 +120,9 @@ def run_section1_pca_scaling():
     ax1.legend(loc='center right', frameon=True)
     sns.despine(top=True, right=True)
     plt.tight_layout()
-    plt.savefig("scripts/ch6_sec1_scree_plot.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch6_sec1_scree_plot.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第一节 PCA 碎石图已保存至: scripts/ch6_sec1_scree_plot.png")
+    print("[成功] 第一节 PCA 碎石图已保存至: outputs/ch6_sec1_scree_plot.png")
 
 
 # ==============================================================================
@@ -178,9 +180,9 @@ def run_section2_biplot():
     for ax in axes:
         sns.despine(ax=ax, top=True, right=True)
     plt.tight_layout()
-    plt.savefig("scripts/ch6_sec2_pca_biplot.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch6_sec2_pca_biplot.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第二节 PCA 得分图与双标图已保存至: scripts/ch6_sec2_pca_biplot.png")
+    print("[成功] 第二节 PCA 得分图与双标图已保存至: outputs/ch6_sec2_pca_biplot.png")
 
 
 # ==============================================================================
@@ -211,9 +213,9 @@ def run_section3_hca():
     ax.legend(loc='upper right', frameon=True)
     sns.despine(top=True, right=True)
     plt.tight_layout()
-    plt.savefig("scripts/ch6_sec3_dendrogram.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch6_sec3_dendrogram.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第三节系统聚类树状图已保存至: scripts/ch6_sec3_dendrogram.png")
+    print("[成功] 第三节系统聚类树状图已保存至: outputs/ch6_sec3_dendrogram.png")
 
 
 # ==============================================================================
@@ -276,7 +278,7 @@ def run_section4_plsda_vip():
         "VIP_Score": np.round(vips, 3),
         "p_value": np.round(p_vals, 6)
     }).sort_values('VIP_Score', ascending=False)
-    df_vip.to_csv("data/ch6_sec4_vip_ranking.csv", index=False, encoding='utf-8-sig')
+    df_vip.to_csv("outputs/ch6_sec4_vip_ranking.csv", index=False, encoding='utf-8-sig')
 
     sig_markers = df_vip[(df_vip['VIP_Score'] > 1.0) & (df_vip['p_value'] < 0.05)]
     print(f"[PLS-DA 模型诊断] R²Y = {r2y_orig:.4f} | 共筛出 VIP > 1.0 且 p < 0.05 的核心鉴伪标志物 {len(sig_markers)} 个：")
@@ -326,9 +328,9 @@ def run_section4_plsda_vip():
     for ax in axes:
         sns.despine(ax=ax, top=True, right=True)
     plt.tight_layout()
-    plt.savefig("scripts/ch6_sec4_vip_barplot.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch6_sec4_vip_barplot.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第四节 PLS-DA 置换检验与 VIP 标志物图已保存至: scripts/ch6_sec4_vip_barplot.png")
+    print("[成功] 第四节 PLS-DA 置换检验与 VIP 标志物图已保存至: outputs/ch6_sec4_vip_barplot.png")
 
 
 if __name__ == '__main__':

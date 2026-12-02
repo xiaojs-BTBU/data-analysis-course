@@ -25,6 +25,8 @@ sns.set_theme(style="ticks", font_scale=1.06)
 plt.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei', 'Noto Sans CJK JP', 'Droid Sans Fallback', 'Arial Unicode MS', 'DejaVu Sans']
 plt.rcParams['axes.unicode_minus'] = False
 plt.rcParams['pdf.fonttype'] = 42
+# 项目约定：所有输出统一写入 outputs/，目录不存在时自动创建
+os.makedirs("outputs", exist_ok=True)
 
 
 def read_csv_safe(filepath):
@@ -78,7 +80,7 @@ def run_section1_orthogonal():
     df_ortho_res = pd.DataFrame(range_rows).sort_values('Range_R (极差R)', ascending=False)
     print("[正交试验极差与方差分析合并表 (按极差 R 降序排列因素主次顺序)]：")
     print(df_ortho_res.to_string(index=False))
-    df_ortho_res.to_csv("data/ch5_sec1_orthogonal_table.csv", index=False, encoding='utf-8-sig')
+    df_ortho_res.to_csv("outputs/ch5_sec1_orthogonal_table.csv", index=False, encoding='utf-8-sig')
 
     # 绘制正交试验各因素水平直观效应趋势折线图
     fig, axes = plt.subplots(1, 3, figsize=(11.5, 3.8), sharey=True, dpi=150)
@@ -102,9 +104,9 @@ def run_section1_orthogonal():
     plt.suptitle("L9(3^4) 正交试验直观效应折线图 (主次顺序: 液料比 B > 超声功率 A > 超声时间 C)",
                  fontsize=12, fontweight='bold', y=1.03)
     plt.tight_layout()
-    plt.savefig("scripts/ch5_sec1_orthogonal_plot.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch5_sec1_orthogonal_plot.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第一节正交效应折线图已保存至: scripts/ch5_sec1_orthogonal_plot.png")
+    print("[成功] 第一节正交效应折线图已保存至: outputs/ch5_sec1_orthogonal_plot.png")
 
 
 # ==============================================================================
@@ -175,7 +177,7 @@ def run_section2_and_3_rsm():
         "Term": term_names, "Coefficient": np.round(beta, 4),
         "Std_Err": np.round(se_b, 4), "t_value": np.round(t_b, 2), "p_value": np.round(p_b, 5)
     })
-    df_coefs.to_csv("data/ch5_sec2_rsm_coefs.csv", index=False, encoding='utf-8-sig')
+    df_coefs.to_csv("outputs/ch5_sec2_rsm_coefs.csv", index=False, encoding='utf-8-sig')
     print("\n[二次多项式回归系数显著性表]：\n", df_coefs.to_string(index=False))
 
     # 3. 使用 scipy.optimize.minimize (L-BFGS-B 算法) 求解 [-1, 1] 范围内的全局最高得率点
@@ -193,54 +195,98 @@ def run_section2_and_3_rsm():
     print(f"\n[全局极值寻优结果] 最佳温度 = {opt_temp:.2f} ℃, 最佳液料比 = {opt_ratio:.2f} mL/g, "
           f"最佳时间 = {opt_time:.2f} min -> 理论最高得率 = {max_yield:.2f}%")
 
-    # 4. 绘制 3D 响应曲面图与 2D 等高线图 (固定超声时间在最优值 opt_x3)
-    g1 = np.linspace(-1, 1, 50)
-    g2 = np.linspace(-1, 1, 50)
-    G1, G2 = np.meshgrid(g1, g2)
-    Z_yield = (beta[0] + beta[1]*G1 + beta[2]*G2 + beta[3]*opt_x3 +
-               beta[4]*G1*G2 + beta[5]*G1*opt_x3 + beta[6]*G2*opt_x3 +
-               beta[7]*(G1**2) + beta[8]*(G2**2) + beta[9]*(opt_x3**2))
-    T_grid = 75.0 + 15.0 * G1
-    R_grid = 30.0 + 10.0 * G2
+    # 4. 绘制全部三组两两交互的 3D 响应曲面与 2D 等高线
+    #    每一行固定第三个因素在全局最优水平，保证三行图都能与同一个最优点对照。
+    g = np.linspace(-1.0, 1.0, 50)
+    Gi, Gj = np.meshgrid(g, g)
 
-    fig = plt.figure(figsize=(12.2, 5.0), dpi=150)
+    inter_idx = {(1, 2): 4, (1, 3): 5, (2, 3): 6}
+    sq_idx = {1: 7, 2: 8, 3: 9}
 
-    # 左子图：3D 响应曲面 (3D Response Surface)
-    ax1 = fig.add_subplot(1, 2, 1, projection='3d')
-    surf = ax1.plot_surface(T_grid, R_grid, Z_yield, cmap='viridis', alpha=0.88, edgecolor='none')
-    ax1.scatter([opt_temp], [opt_ratio], [max_yield], color='red', s=90, marker='*', zorder=10, label='最优极值点')
-    ax1.set_title("A. 温度与液料比交互效应 3D 响应曲面图", fontsize=11, fontweight='bold', pad=10)
-    ax1.set_xlabel("提取温度 Temp (℃)", labelpad=6)
-    ax1.set_ylabel("液料比 Ratio (mL/g)", labelpad=6)
-    ax1.set_zlabel("多糖得率 Yield (%)", labelpad=6)
-    ax1.view_init(elev=28, azim=132)
-    fig.colorbar(surf, ax=ax1, shrink=0.55, pad=0.08, label="Yield (%)")
+    def cross_idx(a, b):
+        """返回两个因素交互项在 beta 中的下标。"""
+        return inter_idx[tuple(sorted((a, b)))]
 
-    # 右子图：2D 等高线投影图 (Contour Plot)
-    ax2 = fig.add_subplot(1, 2, 2)
-    cf = ax2.contourf(T_grid, R_grid, Z_yield, levels=22, cmap='viridis', alpha=0.75)
-    cs = ax2.contour(T_grid, R_grid, Z_yield, levels=10, colors='black', linewidths=0.8)
-    ax2.clabel(cs, inline=True, fontsize=8.5, fmt="%.1f%%")
-    ax2.scatter([opt_temp], [opt_ratio], color='red', edgecolor='white', s=130, marker='*', zorder=5,
-                label=f'最佳工艺点 ({opt_temp:.1f}℃, {opt_ratio:.1f} mL/g)\n预测最高得率: {max_yield:.2f}%')
-    ax2.set_title("B. 响应面 2D 等高线投影图 (椭圆斜置反映显著交互效应)", fontsize=11, fontweight='bold', pad=10)
-    ax2.set_xlabel("提取温度 Temp (℃)", fontsize=10.5)
-    ax2.set_ylabel("液料比 Ratio (mL/g)", fontsize=10.5)
-    ax2.legend(loc='lower left', frameon=True, fontsize=9)
-    fig.colorbar(cf, ax=ax2, shrink=0.78, label="Yield (%)")
+    def to_actual(idx, coded):
+        """把编码水平 -1/0/+1 换算回实际单位。"""
+        if idx == 1:
+            return 75.0 + 15.0 * coded   # 温度 60/75/90 ℃
+        if idx == 2:
+            return 30.0 + 10.0 * coded   # 液料比 20/30/40 mL/g
+        return 35.0 + 15.0 * coded       # 时间 20/35/50 min
+
+    var_label = {1: "温度 Temp (℃)", 2: "液料比 Ratio (mL/g)", 3: "时间 Time (min)"}
+    var_short = {1: "温度", 2: "液料比", 3: "时间"}
+    unit = {1: "℃", 2: "mL/g", 3: "min"}
+    opt_coded = {1: opt_x1, 2: opt_x2, 3: opt_x3}
+    opt_actual = {1: opt_temp, 2: opt_ratio, 3: opt_time}
+
+    def response(gi, gj, fixed, i, j, k):
+        """固定第 k 个因素时，第 i、j 个因素两两交互的二次响应面。"""
+        return (beta[0]
+                + beta[i] * gi + beta[j] * gj + beta[k] * fixed
+                + beta[inter_idx[(i, j)]] * gi * gj
+                + beta[cross_idx(i, k)] * gi * fixed
+                + beta[cross_idx(j, k)] * gj * fixed
+                + beta[sq_idx[i]] * gi ** 2
+                + beta[sq_idx[j]] * gj ** 2
+                + beta[sq_idx[k]] * fixed ** 2)
+
+    pairs = [(1, 2, 3), (1, 3, 2), (2, 3, 1)]
+    fig = plt.figure(figsize=(12.5, 14.2), dpi=150)
+
+    for row, (i, j, k) in enumerate(pairs, start=1):
+        fixed = opt_coded[k]
+        Z_pair = response(Gi, Gj, fixed, i, j, k)
+        Xi = to_actual(i, Gi)
+        Yj = to_actual(j, Gj)
+        opt_z = response(opt_coded[i], opt_coded[j], fixed, i, j, k)
+        p_inter = p_b[inter_idx[(i, j)]]
+        p_txt = "p<0.001" if p_inter < 0.001 else f"p={p_inter:.3f}"
+
+        # 左列：3D 响应曲面
+        ax3d = fig.add_subplot(3, 2, 2 * row - 1, projection="3d")
+        ax3d.plot_surface(Xi, Yj, Z_pair, cmap="viridis", alpha=0.9, edgecolor="none")
+        ax3d.scatter([opt_actual[i]], [opt_actual[j]], [opt_z],
+                     color="red", s=90, marker="*", zorder=10)
+        ax3d.set_xlabel(var_label[i], labelpad=6, fontsize=9)
+        ax3d.set_ylabel(var_label[j], labelpad=6, fontsize=9)
+        ax3d.set_zlabel("多糖得率 Yield (%)", labelpad=6, fontsize=9)
+        ax3d.view_init(elev=28, azim=132)
+        ax3d.set_title(
+            f"A{row}. {var_short[i]} × {var_short[j]} 3D 响应曲面\n"
+            f"(固定{var_short[k]} = {opt_actual[k]:.1f} {unit[k]}，交互项 {p_txt})",
+            fontsize=10.5, fontweight="bold", pad=8)
+
+        # 右列：对应 2D 等高线投影
+        ax2d = fig.add_subplot(3, 2, 2 * row)
+        cf = ax2d.contourf(Xi, Yj, Z_pair, levels=22, cmap="viridis", alpha=0.8)
+        cs = ax2d.contour(Xi, Yj, Z_pair, levels=10, colors="black", linewidths=0.8)
+        ax2d.clabel(cs, inline=True, fontsize=8, fmt="%.1f")
+        ax2d.scatter([opt_actual[i]], [opt_actual[j]],
+                     color="red", edgecolor="white", s=130, marker="*", zorder=5,
+                     label="全局最优投影")
+        ax2d.set_xlabel(var_label[i], fontsize=10)
+        ax2d.set_ylabel(var_label[j], fontsize=10)
+        ax2d.set_title(
+            f"B{row}. {var_short[i]} × {var_short[j]} 等高线"
+            f"（固定{var_short[k]} = {opt_actual[k]:.1f} {unit[k]}）",
+            fontsize=10.5, fontweight="bold", pad=8)
+        ax2d.legend(loc="best", fontsize=8.5, frameon=True)
+        fig.colorbar(cf, ax=ax2d, shrink=0.85, label="Yield (%)")
 
     plt.tight_layout()
-    plt.savefig("scripts/ch5_sec3_rsm_3d_contour.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch5_sec3_rsm_3d_contour.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第三节响应面 3D 曲面与等高线图已保存至: scripts/ch5_sec3_rsm_3d_contour.png")
+    print("[成功] 三组两两交互的响应面 3D 曲面与等高线图已保存至: outputs/ch5_sec3_rsm_3d_contour.png")
 
 
 # ==============================================================================
-# 第四节：混料设计三元相图（Ternary Contour）与开题样本量检验力分析（Power Curve）
+# 混料设计：三元相图（Ternary Contour）
 # ==============================================================================
-def run_section4_mixture_and_power():
+def run_section4_mixture():
     print("\n" + "=" * 72)
-    print(">>> 第五章第四节：混料设计三元相图与样本量统计检验力分析 (Power Analysis) <<<")
+    print(">>> 第五章：混料设计三元相图 (Ternary Contour Plot) <<<")
     print("=" * 72)
 
     df_mix = read_csv_safe("data/ch5_sec4_mixture_uniform.csv")
@@ -253,7 +299,33 @@ def run_section4_mixture_and_power():
     X_mix = np.column_stack([a, b, c, a*b, a*c, b*c, a*b*c])
     b_mix, _, _, _ = np.linalg.lstsq(X_mix, y_score, rcond=None)
 
-    # 2. 在正三角形重心坐标系内生成致密网格并转换为 2D 笛卡尔坐标 (x_cart, y_cart)
+    # 2. 输出 Scheffé 特殊三次混料回归方程及拟合优度
+    #    注意：A、B、C 为质量分数（0–1，且 A+B+C=1），模型无独立截距项。
+    term_names_mix = ["A", "B", "C", "AB", "AC", "BC", "ABC"]
+    eq_terms = (
+        f"Y = {b_mix[0]:.3f}A + {b_mix[1]:.3f}B + {b_mix[2]:.3f}C "
+        f"+ {b_mix[3]:.3f}AB + {b_mix[4]:.3f}AC + {b_mix[5]:.3f}BC "
+        f"+ {b_mix[6]:.3f}ABC"
+    )
+    y_hat_mix = X_mix @ b_mix
+    ss_res_mix = np.sum((y_score - y_hat_mix) ** 2)
+    ss_tot_mix = np.sum((y_score - y_score.mean()) ** 2)
+    r2_mix = 1.0 - ss_res_mix / ss_tot_mix
+    n_mix = len(y_score)
+    p_mix = X_mix.shape[1]
+    r2_adj_mix = 1.0 - (1.0 - r2_mix) * (n_mix - 1) / (n_mix - p_mix)
+
+    print("\n[混料设计 Scheffé 特殊三次回归方程]")
+    print(f"  {eq_terms}")
+    print(f"  -> n = {n_mix}, R² = {r2_mix:.4f}, Adj-R² = {r2_adj_mix:.4f}")
+    print("  -> A/B/C 为质量分数（0–1，A+B+C=1），模型无独立截距；"
+          "若改用百分数，系数需乘以 0.01。")
+    pd.DataFrame({
+        "Term": term_names_mix,
+        "Coefficient": np.round(b_mix, 4),
+    }).to_csv("outputs/ch5_sec4_mixture_coefs.csv", index=False, encoding="utf-8-sig")
+
+    # 3. 在正三角形重心坐标系内生成致密网格并转换为 2D 笛卡尔坐标 (x_cart, y_cart)
     grid_pts = []
     for a_v in np.linspace(0, 1, 100):
         for b_v in np.linspace(0, 1 - a_v, 100):
@@ -269,29 +341,53 @@ def run_section4_mixture_and_power():
     print(f"[混料设计最优配方] 蓝莓汁 A = {best_row['a']*100:.1f}%, 沙棘汁 B = {best_row['b']*100:.1f}%, "
           f"刺梨汁 C = {best_row['c']*100:.1f}% -> 最高感官评分 = {best_row['z']:.2f}")
 
-    # 3. 绘制三元相图等高线 + 开题样本量统计检验力曲线 (Power Analysis)
-    fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.8), dpi=150)
+    # 3. 绘制三元相图等高线 (Ternary Contour Plot)
+    fig, ax = plt.subplots(figsize=(7.0, 5.4), dpi=150)
 
-    # 左图：配方混料三元相图等高线 (Ternary Contour Plot)
-    tcf = axes[0].tricontourf(df_grid['x'], df_grid['y'], df_grid['z'], levels=20, cmap='Spectral_r', alpha=0.85)
-    tcs = axes[0].tricontour(df_grid['x'], df_grid['y'], df_grid['z'], levels=8, colors='black', linewidths=0.7)
-    axes[0].clabel(tcs, inline=True, fontsize=8, fmt="%.1f")
+    tcf = ax.tricontourf(df_grid['x'], df_grid['y'], df_grid['z'], levels=20, cmap='Spectral_r', alpha=0.85)
+    tcs = ax.tricontour(df_grid['x'], df_grid['y'], df_grid['z'], levels=8, colors='black', linewidths=0.7)
+    ax.clabel(tcs, inline=True, fontsize=8, fmt="%.1f")
     # 绘制正三角形外框与顶点标签
-    axes[0].plot([0, 1, 0.5, 0], [0, 0, np.sqrt(3)/2, 0], color='black', linewidth=2.0)
-    axes[0].scatter([best_row['x']], [best_row['y']], color='red', edgecolor='white', s=130, marker='*', zorder=10,
-                    label=f"最优配比 ({best_row['a']*100:.0f}:{best_row['b']*100:.0f}:{best_row['c']*100:.0f})")
-    axes[0].text(0.5, np.sqrt(3)/2 + 0.04, "蓝莓原汁 A (100%)", ha='center', fontweight='bold', fontsize=10, color='#1F78B4')
-    axes[0].text(-0.04, -0.05, "沙棘汁 B (100%)", ha='left', fontweight='bold', fontsize=10, color='#D95F02')
-    axes[0].text(1.04, -0.05, "刺梨汁 C (100%)", ha='right', fontweight='bold', fontsize=10, color='#1B9E77')
-    axes[0].set_xlim(-0.12, 1.12)
-    axes[0].set_ylim(-0.10, 0.98)
-    axes[0].set_aspect('equal')
-    axes[0].axis('off')
-    axes[0].set_title("A. 复合果汁混料设计三元相图等高线 (A + B + C = 100%)", fontsize=11, fontweight='bold')
-    axes[0].legend(loc='upper right', frameon=True, fontsize=9)
-    fig.colorbar(tcf, ax=axes[0], shrink=0.75, label="感官评分 Sensory Score")
+    ax.plot([0, 1, 0.5, 0], [0, 0, np.sqrt(3)/2, 0], color='black', linewidth=2.0)
+    ax.scatter([best_row['x']], [best_row['y']], color='red', edgecolor='white', s=130, marker='*', zorder=10,
+               label=f"最优配比 ({best_row['a']*100:.0f}:{best_row['b']*100:.0f}:{best_row['c']*100:.0f})")
+    ax.text(0.5, np.sqrt(3)/2 + 0.04, "蓝莓原汁 A (100%)", ha='center', fontweight='bold', fontsize=10, color='#1F78B4')
+    ax.text(-0.04, -0.05, "沙棘汁 B (100%)", ha='left', fontweight='bold', fontsize=10, color='#D95F02')
+    ax.text(1.04, -0.05, "刺梨汁 C (100%)", ha='right', fontweight='bold', fontsize=10, color='#1B9E77')
+    ax.set_xlim(-0.12, 1.12)
+    ax.set_ylim(-0.10, 0.98)
+    ax.set_aspect('equal')
+    ax.axis('off')
+    ax.set_title("复合果汁混料设计三元相图等高线", fontsize=12, fontweight='bold')
+    ax.legend(loc='upper right', frameon=True, fontsize=9)
+    fig.colorbar(tcf, ax=ax, shrink=0.75, label="感官评分 Sensory Score")
 
-    # 右图：开题前样本量与统计检验力分析曲线 (Power Curve for Two-Sample t-test)
+    # 在图底部展示回归方程与拟合优度，便于直接读图
+    plt.tight_layout()
+    fig.subplots_adjust(bottom=0.17)
+    fig.text(0.5, 0.050, eq_terms, ha="center", va="bottom", fontsize=7.8,
+             bbox=dict(boxstyle="round,pad=0.35", facecolor="white",
+                       edgecolor="gray", alpha=0.92))
+    fig.text(0.5, 0.014,
+             f"$R^2$ = {r2_mix:.4f}，Adj-$R^2$ = {r2_adj_mix:.4f}；"
+             "A/B/C 为质量分数（0–1），A+B+C=1",
+             ha="center", va="bottom", fontsize=8)
+
+    plt.savefig("outputs/ch5_mixture_ternary.png", dpi=600, bbox_inches='tight')
+    plt.close()
+    print("[成功] 混料三元相图已保存至: outputs/ch5_mixture_ternary.png")
+
+
+# ==============================================================================
+# 样本量统计检验力分析（Power Curve）
+# ==============================================================================
+def run_power_curve():
+    print("\n" + "=" * 72)
+    print(">>> 第五章：样本量统计检验力分析 (Power Analysis) <<<")
+    print("=" * 72)
+
+    # 绘制样本量与统计检验力分析曲线 (Power Curve for Two-Sample t-test)
+    fig, ax = plt.subplots(figsize=(7.0, 4.6), dpi=150)
     n_range = np.arange(3, 31)
     for d_val, col_c, lbl in [(0.5, '#377EB8', "中等效应量 (Cohen's d = 0.5)"),
                               (0.8, '#FF7F00', "大效应量 (Cohen's d = 0.8)"),
@@ -301,23 +397,24 @@ def run_section4_mixture_and_power():
         ncp = d_val * np.sqrt(n_range / 2.0)  # 非中心参数
         t_crit = stats.t.ppf(1 - 0.05 / 2, df_t)
         power_vals = 1.0 - stats.nct.cdf(t_crit, df_t, ncp) + stats.nct.cdf(-t_crit, df_t, ncp)
-        axes[1].plot(n_range, power_vals, marker='o', markersize=4, linewidth=2.2, color=col_c, label=lbl)
+        ax.plot(n_range, power_vals, marker='o', markersize=4, linewidth=2.2, color=col_c, label=lbl)
 
-    axes[1].axhline(0.80, color='red', linestyle='--', linewidth=1.4, label='合格检验力门槛 (Power = 0.80)')
-    axes[1].set_title("B. 开题前样本量估算：统计检验力曲线 (α = 0.05)", fontsize=11, fontweight='bold')
-    axes[1].set_xlabel("每组独立生物学重复样本量 (n per group)", fontsize=10.5)
-    axes[1].set_ylabel("统计检验力 Power (1 - β)", fontsize=10.5)
-    axes[1].set_ylim(0.05, 1.03)
-    axes[1].legend(loc='lower right', frameon=True, fontsize=8.8)
-    sns.despine(ax=axes[1], top=True, right=True)
+    ax.axhline(0.80, color='red', linestyle='--', linewidth=1.4, label='合格检验力门槛 (Power = 0.80)')
+    ax.set_title("样本量估算：统计检验力曲线", fontsize=12, fontweight='bold')
+    ax.set_xlabel("每组独立生物学重复样本量 (n per group)", fontsize=10.5)
+    ax.set_ylabel("统计检验力 Power (1 - β)", fontsize=10.5)
+    ax.set_ylim(0.05, 1.03)
+    ax.legend(loc='lower right', frameon=True, fontsize=8.8)
+    sns.despine(ax=ax, top=True, right=True)
 
     plt.tight_layout()
-    plt.savefig("scripts/ch5_sec4_ternary_and_power.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch5_power_curve.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第四节混料三元相图与检验力曲线已保存至: scripts/ch5_sec4_ternary_and_power.png")
+    print("[成功] 统计检验力曲线已保存至: outputs/ch5_power_curve.png")
 
 
 if __name__ == '__main__':
     run_section1_orthogonal()
     run_section2_and_3_rsm()
-    run_section4_mixture_and_power()
+    run_section4_mixture()
+    run_power_curve()

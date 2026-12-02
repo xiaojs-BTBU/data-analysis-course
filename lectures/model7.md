@@ -58,7 +58,7 @@
   > **【角色】**：生物信息学可视化专家。  
   > **【数据输入】**：读取 `data/ch7_sec1_deg_volcano.csv`。  
   > **【分析逻辑】**：1. 演示使用 `pingouin.multicomp(df['p_value'], method='fdr_bh')` 从原始 p 值计算 FDR；2. 按 $|\log_2\text{FC}| \ge 1.0$ 且 $\text{FDR} < 0.05$ 将基因分为 `Up-regulated`（珊瑚红）、`Down-regulated`（深海蓝）和 `Not Significant`（浅灰）；3. 绘制火山图并加上阈值虚线；4. 挑出 $|\log_2\text{FC}|$ 最大的前 5 个上调和前 5 个下调明星基因，调用 `adjustText` 自动避让添加基因名标签。  
-  > **【输出要求】**：导出显著差异基因表 CSV，保存 600 DPI 火山图 `scripts/ch7_sec1_volcano.png`。
+  > **【输出要求】**：导出显著差异基因表 CSV，保存 600 DPI 火山图 `outputs/ch7_sec1_volcano.png`。
 
 ---
 
@@ -87,7 +87,7 @@
   > **【角色】**：转录组热图与通路富集可视化专家。  
   > **【数据输入】**：读取 `data/ch7_sec2_heatmap_matrix.csv` 与 `data/ch7_sec2_kegg_enrichment.csv`。  
   > **【分析逻辑】**：1. 调用 `seaborn.clustermap(z_score=0)` 按行执行 Z-score 标准化并绘制双向层次聚类热图，顶部加上样品分组注释色条（Ctrl 组深蓝，Treat 组珊瑚红）；2. 筛选显著富集的前 12 条通路按 `Rich_Factor` 升序排列，绘制四维富集气泡图（右侧同时放置颜色条与气泡大小图例）。  
-  > **【输出要求】**：保存 600 DPI 双向聚类热图 `scripts/ch7_sec2_heatmap.png` 与富集气泡图 `scripts/ch7_sec2_kegg_bubble.png`。
+  > **【输出要求】**：保存 600 DPI 双向聚类热图 `outputs/ch7_sec2_heatmap.png` 与富集气泡图 `outputs/ch7_sec2_kegg_bubble.png`。
 
 ---
 

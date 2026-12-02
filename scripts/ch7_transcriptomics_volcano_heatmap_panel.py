@@ -30,6 +30,8 @@ sns.set_theme(style="ticks", font_scale=1.05)
 plt.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei', 'Noto Sans CJK JP', 'Droid Sans Fallback', 'Arial Unicode MS', 'DejaVu Sans']
 plt.rcParams['axes.unicode_minus'] = False
 plt.rcParams['pdf.fonttype'] = 42
+# 项目约定：所有输出统一写入 outputs/，目录不存在时自动创建
+os.makedirs("outputs", exist_ok=True)
 
 
 def read_csv_safe(filepath):
@@ -130,12 +132,12 @@ def run_chapter7_pipeline():
     draw_volcano_on_ax(ax, df_deg)
     ax.set_title("RNA-seq 差异表达基因火山图 (|log2FC|≥1.0, FDR<0.05)", fontsize=11.5, fontweight='bold')
     plt.tight_layout()
-    plt.savefig("scripts/ch7_sec1_volcano.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch7_sec1_volcano.png", dpi=600, bbox_inches='tight')
     plt.close()
 
     sig_degs = df_deg[df_deg['Regulation'] != 'Not Significant']
-    sig_degs.to_csv("data/ch7_sec1_significant_degs.csv", index=False, encoding='utf-8-sig')
-    print(f"[第一节] 共筛出显著差异表达基因 {len(sig_degs)} 个，火山图已保存至: scripts/ch7_sec1_volcano.png")
+    sig_degs.to_csv("outputs/ch7_sec1_significant_degs.csv", index=False, encoding='utf-8-sig')
+    print(f"[第一节] 共筛出显著差异表达基因 {len(sig_degs)} 个，火山图已保存至: outputs/ch7_sec1_volcano.png")
 
     # 2. 第二节：按行 Z-score 标准化的双向层次聚类热图 (Complex Heatmap)
     sample_cols = ['Ctrl_1', 'Ctrl_2', 'Ctrl_3', 'Treat_1', 'Treat_2', 'Treat_3']
@@ -149,9 +151,9 @@ def run_chapter7_pipeline():
         cbar_kws={'label': 'Row Z-score'}, linewidths=0.4
     )
     g.ax_heatmap.set_title("核心差异基因双向层次聚类热图 (Row Z-score)", fontsize=11, fontweight='bold', pad=28)
-    g.savefig("scripts/ch7_sec2_heatmap.png", dpi=600, bbox_inches='tight')
+    g.savefig("outputs/ch7_sec2_heatmap.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[第二节] 双向层次聚类热图已保存至: scripts/ch7_sec2_heatmap.png")
+    print("[第二节] 双向层次聚类热图已保存至: outputs/ch7_sec2_heatmap.png")
 
     # 3. 第三节：代码化像素级精准拼排 SCI 论文整版 Figure 1 (Panel A: 火山图 + Panel B: 聚类热图 + Panel C: KEGG气泡图)
     fig, (ax_a, ax_b, ax_c) = plt.subplots(
@@ -186,9 +188,9 @@ def run_chapter7_pipeline():
     sns.despine(ax=ax_c, top=True, right=True)
     plt.tight_layout(pad=1.6, w_pad=2.4)
 
-    plt.savefig("scripts/ch7_sec3_figure1_panel.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch7_sec3_figure1_panel.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[第三节] SCI 整版三联复合图版 (Figure 1 Panel A+B+C) 已保存至: scripts/ch7_sec3_figure1_panel.png")
+    print("[第三节] SCI 整版三联复合图版 (Figure 1 Panel A+B+C) 已保存至: outputs/ch7_sec3_figure1_panel.png")
 
 
 if __name__ == '__main__':

@@ -30,6 +30,8 @@ sns.set_theme(style="ticks", font_scale=1.08)
 plt.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei', 'Noto Sans CJK JP', 'Droid Sans Fallback', 'Arial Unicode MS', 'DejaVu Sans']
 plt.rcParams['axes.unicode_minus'] = False
 plt.rcParams['pdf.fonttype'] = 42
+# 项目约定：所有输出统一写入 outputs/，目录不存在时自动创建
+os.makedirs("outputs", exist_ok=True)
 
 
 def read_csv_safe(filepath):
@@ -95,7 +97,7 @@ def run_section1_assumptions():
 
     df_rep = pd.DataFrame(report_rows)
     print(df_rep.to_string(index=False))
-    df_rep.to_csv("data/ch2_sec1_assumption_report.csv", index=False, encoding='utf-8-sig')
+    df_rep.to_csv("outputs/ch2_sec1_assumption_report.csv", index=False, encoding='utf-8-sig')
 
     # 绘制 3 个指标的核密度分布图与正态 Q-Q 图（Quantile-Quantile Plot）
     fig, axes = plt.subplots(2, 3, figsize=(12.5, 7.2), dpi=150)
@@ -120,9 +122,9 @@ def run_section1_assumptions():
     for ax in axes.flat:
         sns.despine(ax=ax, top=True, right=True)
     plt.tight_layout()
-    plt.savefig("scripts/ch2_sec1_qq_density.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch2_sec1_qq_density.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第一节正态 Q-Q 与核密度诊断图已保存至: scripts/ch2_sec1_qq_density.png")
+    print("[成功] 第一节正态 Q-Q 与核密度诊断图已保存至: outputs/ch2_sec1_qq_density.png")
 
 
 # ==============================================================================
@@ -207,15 +209,16 @@ def run_section2_t_and_nonparam():
     print(f"\n[3. 配对样本检验] 前后差值正态性 p = {p_diff_norm:.3f} | "
           f"配对 t 检验 t = {t_pair:.3f}, p = {p_pair:.5f} | Wilcoxon p = {p_wilcox:.5f}")
 
-    df_ind_res.to_csv("data/ch2_sec2_test_results.csv", index=False, encoding='utf-8-sig')
+    df_ind_res.to_csv("outputs/ch2_sec2_test_results.csv", index=False, encoding='utf-8-sig')
 
     # 绘制两独立样本箱线散点图 + 配对样本个体斜率连线图
     fig, axes = plt.subplots(1, 3, figsize=(12.0, 4.2), dpi=150)
 
     for idx_m, col in enumerate(['SOD', 'MDA']):
-        sns.boxplot(data=df2, x='Group', y=col, ax=axes[idx_m], width=0.42,
-                    palette=['#4C72B0', '#C44E52'], boxprops=dict(alpha=0.65), showfliers=False)
-        sns.stripplot(data=df2, x='Group', y=col, ax=axes[idx_m],
+        sns.boxplot(data=df2, x='Group', y=col, hue='Group', ax=axes[idx_m], width=0.42,
+                    palette=['#4C72B0', '#C44E52'], legend=False,
+                    boxprops=dict(alpha=0.65), showfliers=False)
+        sns.stripplot(data=df2, x='Group', y=col, hue='Group', ax=axes[idx_m], legend=False,
                       palette=['#4C72B0', '#C44E52'], size=7, jitter=0.15, edgecolor='black', linewidth=0.8)
         row_info = df_ind_res[df_ind_res['Biomarker'] == col].iloc[0]
         axes[idx_m].set_title(f"{col} ({row_info['Method']})\n$p = {row_info['p_value']:.4f}$, {row_info['Effect_Size']}",
@@ -235,9 +238,9 @@ def run_section2_t_and_nonparam():
     for ax in axes:
         sns.despine(ax=ax, top=True, right=True)
     plt.tight_layout()
-    plt.savefig("scripts/ch2_sec2_hypothesis_plots.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch2_sec2_hypothesis_plots.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第二节假设检验组合图已保存至: scripts/ch2_sec2_hypothesis_plots.png")
+    print("[成功] 第二节假设检验组合图已保存至: outputs/ch2_sec2_hypothesis_plots.png")
 
 
 # ==============================================================================
@@ -272,7 +275,7 @@ def run_section3_chi2_and_apa_table():
         "Control (n=30)": f"{ctrl_spoil} ({ctrl_spoil/30*100:.1f}%)",
         "Coating (n=30)": f"{coat_spoil} ({coat_spoil/30*100:.1f}%)",
         "Statistical Method": "Pearson Chi-Square",
-        "Statistic": f"χ² = {chi2_val:.2f}",
+        "Statistic": f"$\\chi^2$ = {chi2_val:.2f}",
         "p-value": f"{p_chi2:.4f}**",
         "Effect Size": f"OR = {odds_ratio:.2f}"
     })
@@ -317,7 +320,7 @@ def run_section3_chi2_and_apa_table():
 
     df_apa = pd.DataFrame(apa_rows)
     print("\n[APA 第七版标准学术三线表]：\n", df_apa.to_string(index=False))
-    df_apa.to_csv("data/ch2_sec3_apa_summary_table.csv", index=False, encoding='utf-8-sig')
+    df_apa.to_csv("outputs/ch2_sec3_apa_summary_table.csv", index=False, encoding='utf-8-sig')
 
     # 绘制霉变率百分比堆叠柱状图 + 渲染出版级 APA 三线表图版
     fig, axes = plt.subplots(1, 2, figsize=(12.2, 4.3), gridspec_kw={'width_ratios': [1, 1.85]}, dpi=150)
@@ -335,15 +338,20 @@ def run_section3_chi2_and_apa_table():
     # 右图：渲染标准 APA 三线表（顶线粗、栏目线细、底线粗、无竖线）
     axes[1].axis('off')
     axes[1].set_title("B. 自动生成的 APA 第七版标准学术三线表 (Three-Line Table)", fontsize=11, fontweight='bold', pad=10)
+    # 图版表头做换行处理并显式指定列宽，避免长列名与数值文字压叠
+    df_tbl = df_apa.copy()
+    df_tbl.columns = ["Variable\n(检测指标)", "Control\n(n = 30)", "Coating\n(n = 30)",
+                      "Method\n(统计方法)", "Statistic\n(统计量)", "p", "Effect Size\n(效应量)"]
     tbl = axes[1].table(
-        cellText=df_apa.values,
-        colLabels=df_apa.columns,
+        cellText=df_tbl.values,
+        colLabels=df_tbl.columns,
+        colWidths=[0.33, 0.12, 0.12, 0.145, 0.12, 0.085, 0.10],
         cellLoc='center',
         loc='center',
-        bbox=[0.0, 0.12, 1.0, 0.78]
+        bbox=[0.0, 0.10, 1.0, 0.80]
     )
     tbl.auto_set_font_size(False)
-    tbl.set_fontsize(8.5)
+    tbl.set_fontsize(6.6)
     for (row_i, col_j), cell in tbl.get_celld().items():
         cell.set_edgecolor('black')
         if row_i == 0:
@@ -360,9 +368,9 @@ def run_section3_chi2_and_apa_table():
             cell.visible_edges = ''
 
     plt.tight_layout()
-    plt.savefig("scripts/ch2_sec3_chi2_and_table.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch2_sec3_chi2_and_table.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第三节卡方分析与 APA 三线表图已保存至: scripts/ch2_sec3_chi2_and_table.png")
+    print("[成功] 第三节卡方分析与 APA 三线表图已保存至: outputs/ch2_sec3_chi2_and_table.png")
 
 
 if __name__ == '__main__':

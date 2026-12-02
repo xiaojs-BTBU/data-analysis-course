@@ -56,7 +56,7 @@
   > **【角色】**：生物统计导师。  
   > **【数据输入】**：读取 `data/ch2_sec1_assumptions.csv`。  
   > **【分析逻辑】**：使用 `pingouin.normality()` 和 `pingouin.homoscedasticity()`（同时附上 `scipy.stats.shapiro` 与 `levene`/`bartlett` 对照）对 3 个指标批量进行正态性与方差齐性检验；自动输出每个指标应该选用的后续检验方法名称；绘制 3 个指标的正态 Q-Q 图（Quantile-Quantile Plot）与核密度分布图。  
-  > **【输出要求】**：导出先验体检诊断表 `data/ch2_sec1_assumption_report.csv`，保存 600 DPI 诊断图 `scripts/ch2_sec1_qq_density.png`。
+  > **【输出要求】**：导出先验体检诊断表 `outputs/ch2_sec1_assumption_report.csv`，保存 600 DPI 诊断图 `outputs/ch2_sec1_qq_density.png`。
 
 * **Python 权威双轨实现片段（`pingouin` 一行流 vs `scipy` 标准写法）**：
   ```python
@@ -124,7 +124,7 @@
   > **【角色】**：食品营养与生物统计专家。  
   > **【数据输入】**：读取 `data/ch2_sec2_t_and_nonparam.csv`。  
   > **【分析逻辑】**：1. 使用 `pg.ttest(x, 12.0)` 执行单样本 t 检验；2. 编写“先验自检 $\rightarrow$ 自动分支”函数，对 `SOD`、`MDA`、`TNF_a` 自动选用 Student's t (`pg.ttest(correction=False)`)、Welch's t (`pg.ttest(correction=True)`) 或 Mann-Whitney U (`pg.mwu()`)，提取统计量、p 值、效应量 Cohen's d / RBC、95% 置信区间和 Power；3. 对血糖前后数据执行配对检验（`pg.ttest(paired=True)` 与 `pg.wilcoxon()`）；4. 绘制独立样本半透明箱线+散点图与配对样本个体前后斜率连线图。  
-  > **【输出要求】**：导出全套检验结果表至 `data/ch2_sec2_test_results.csv`，保存 600 DPI 组合图 `scripts/ch2_sec2_hypothesis_plots.png`。
+  > **【输出要求】**：导出全套检验结果表至 `outputs/ch2_sec2_test_results.csv`，保存 600 DPI 组合图 `outputs/ch2_sec2_hypothesis_plots.png`。
 
 * **Python 权威双轨实现片段（感受 `pingouin` 一行顶十行的威力！）**：
   ```python
@@ -169,7 +169,7 @@
   > **【角色】**：SCI 期刊统计审稿人与排版专家。  
   > **【数据输入】**：读取 `data/ch2_sec3_chi2_apa_table.csv`。  
   > **【分析逻辑】**：1. 对定性列 `Spoilage` 生成列联表，调用 `pg.chi2_independence()` 与 `scipy.stats.fisher_exact()` 检验霉变率差异，绘制堆叠百分比柱状图；2. 对全部定量与定性指标执行自动化检验，自动组装成一张符合 APA 第七版规范的汇总三线表（同时导出为 Markdown 格式、CSV 格式以及可直接贴入论文的 Word/图片渲染三线表）。  
-  > **【输出要求】**：导出三线表 `data/ch2_sec3_apa_summary_table.csv`（编码 `utf-8-sig`），保存 600 DPI 图表 `scripts/ch2_sec3_chi2_and_table.png`。
+  > **【输出要求】**：导出三线表 `outputs/ch2_sec3_apa_summary_table.csv`（编码 `utf-8-sig`），保存 600 DPI 图表 `outputs/ch2_sec3_chi2_and_table.png`。
 
 ---
 

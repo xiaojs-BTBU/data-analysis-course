@@ -22,6 +22,8 @@ sns.set_theme(style="ticks", font_scale=1.05)
 plt.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei', 'Noto Sans CJK JP', 'Droid Sans Fallback', 'Arial Unicode MS', 'DejaVu Sans']
 plt.rcParams['axes.unicode_minus'] = False
 plt.rcParams['pdf.fonttype'] = 42
+# 项目约定：所有输出统一写入 outputs/，目录不存在时自动创建
+os.makedirs("outputs", exist_ok=True)
 
 
 def read_csv_safe(filepath):
@@ -196,7 +198,7 @@ def run_chapter8_pipeline():
     ax.legend(loc='lower right', frameon=True)
     sns.despine(top=True, right=True)
     plt.tight_layout()
-    plt.savefig("scripts/ch8_sec2_regression_pred.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch8_sec2_regression_pred.png", dpi=600, bbox_inches='tight')
     plt.close()
 
     # 3. 第三节：随机森林 (RF) 与支持向量机 (SVM) 独立测试集评估与三联大图
@@ -213,7 +215,7 @@ def run_chapter8_pipeline():
          "Precision": round(prec_sv, 3), "Recall": round(rec_sv, 3), "F1-Score": round(f1_sv, 3), "ROC-AUC": round(auc_sv, 3)},
     ])
     print("\n[3. 独立测试集多模型泛化性能评估三线表]：\n", comp_df.to_string(index=False))
-    comp_df.to_csv("data/ch8_sec3_model_comparison.csv", index=False, encoding='utf-8-sig')
+    comp_df.to_csv("outputs/ch8_sec3_model_comparison.csv", index=False, encoding='utf-8-sig')
 
     # 绘制三合一机器学习评估整版图 (Panel A: 混淆矩阵 + Panel B: ROC曲线对比 + Panel C: Top 10 特征重要性)
     fig, axes = plt.subplots(1, 3, figsize=(15.2, 4.8), gridspec_kw={'width_ratios': [0.95, 1.05, 1.15]}, dpi=150)
@@ -249,9 +251,9 @@ def run_chapter8_pipeline():
     sns.despine(ax=axes[2], top=True, right=True)
 
     plt.tight_layout()
-    plt.savefig("scripts/ch8_sec3_ml_evaluation_panel.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch8_sec3_ml_evaluation_panel.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第三节机器学习三合一评估图版已保存至: scripts/ch8_sec3_ml_evaluation_panel.png")
+    print("[成功] 第三节机器学习三合一评估图版已保存至: outputs/ch8_sec3_ml_evaluation_panel.png")
 
 
 if __name__ == '__main__':

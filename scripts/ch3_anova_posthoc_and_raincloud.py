@@ -24,6 +24,8 @@ sns.set_theme(style="ticks", font_scale=1.08)
 plt.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei', 'Noto Sans CJK JP', 'Droid Sans Fallback', 'Arial Unicode MS', 'DejaVu Sans']
 plt.rcParams['axes.unicode_minus'] = False
 plt.rcParams['pdf.fonttype'] = 42
+# 项目约定：所有输出统一写入 outputs/，目录不存在时自动创建
+os.makedirs("outputs", exist_ok=True)
 
 
 def read_csv_safe(filepath):
@@ -156,7 +158,7 @@ def run_section1_anova():
         {"Source (变异来源)": "Residual Error (组内随机误差)", "SS": round(ss_err, 3), "df": df_err, "MS": round(ms_err, 3), "F": "-", "p-value": "-", "np2 (偏η²效应量)": "-"},
     ])
     print("\n[2. 双因素方差分析 (Two-Way ANOVA) 标准三线表]：\n", anova_2way_df.to_string(index=False))
-    anova_2way_df.to_csv("data/ch3_sec1_twoway_anova_table.csv", index=False, encoding='utf-8-sig')
+    anova_2way_df.to_csv("outputs/ch3_sec1_twoway_anova_table.csv", index=False, encoding='utf-8-sig')
 
     # 3. 绘制双因素交互作用折线图 + 6个组合多重比较柱状图
     df1['Combo'] = df1['Temp'] + "_" + df1['Package']
@@ -191,9 +193,9 @@ def run_section1_anova():
     for ax in axes:
         sns.despine(ax=ax, top=True, right=True)
     plt.tight_layout()
-    plt.savefig("scripts/ch3_sec1_interaction_plot.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch3_sec1_interaction_plot.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第一节双因素交互作用图已保存至: scripts/ch3_sec1_interaction_plot.png")
+    print("[成功] 第一节双因素交互作用图已保存至: outputs/ch3_sec1_interaction_plot.png")
 
 
 # ==============================================================================
@@ -209,7 +211,7 @@ def run_section2_and_3_raincloud():
     letter_map2, summary_df2, _ = compute_cld_letters(df2, 'Formula', 'TBARS')
     print("\n[第二节：5种抗氧化配方 Tukey HSD 自动推导字母标记表]：\n",
           summary_df2[['Formula', 'mean', 'std', 'CLD_Letter', 'Formatted_Result']].to_string(index=False))
-    summary_df2.to_csv("data/ch3_sec2_cld_table.csv", index=False, encoding='utf-8-sig')
+    summary_df2.to_csv("outputs/ch3_sec2_cld_table.csv", index=False, encoding='utf-8-sig')
 
     # 2. 第三节数据：6 组超高压协同酶解蛋白乳化活性 EAI 云雨图绘制
     df3 = read_csv_safe("data/ch3_sec3_raincloud_data.csv")
@@ -260,15 +262,15 @@ def run_section2_and_3_raincloud():
     axes[1].set_title("B. 高信息密度复合云雨图 (Raincloud Plot: 核密度 + 箱线 + 原始散点 + CLD字母)",
                       fontsize=10.5, fontweight='bold')
     axes[1].set_xlabel("超高压协同酶解处理组 (Treatment)", fontsize=10.5)
-    axes[1].set_ylabel("大豆分离蛋白乳化活性指数 EAI ($\mathrm{m^2/g}$)", fontsize=10.5)
+    axes[1].set_ylabel(r"大豆分离蛋白乳化活性指数 EAI ($\mathrm{m^2/g}$)", fontsize=10.5)
     axes[1].tick_params(axis='x', rotation=15)
 
     for ax in axes:
         sns.despine(ax=ax, top=True, right=True)
     plt.tight_layout()
-    plt.savefig("scripts/ch3_sec3_raincloud_plot.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch3_sec3_raincloud_plot.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第三节复合云雨图与字母标记图已保存至: scripts/ch3_sec3_raincloud_plot.png")
+    print("[成功] 第三节复合云雨图与字母标记图已保存至: outputs/ch3_sec3_raincloud_plot.png")
 
 
 if __name__ == '__main__':

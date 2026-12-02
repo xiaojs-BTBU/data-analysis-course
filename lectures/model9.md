@@ -197,11 +197,11 @@ Note: Values are expressed as mean ± standard deviation (n = 3 independent biol
 ### 4. 写代码：用 Python 一键自动生成“含统计方法、APA三线表、600 DPI 复合图与五步走结果分析”的 Word 论文手稿
 
 * **配套数据集**：
-  * `data/ch9_sec1_methods_checklist.csv`：不同实验设计类型的统计方法五要素自查清单；
-  * `data/ch9_sec2_table_and_fig_raw.csv`：4 种超声提取工艺（CK, UAE-200W, UAE-350W, UAE-500W，每组 $n=4$ 独立生物学重复）对总酚、总黄酮、DPPH $\text{IC}_{50}$ 与 ABTS 清除率的多指标原始测定数据；
-  * `data/ch9_sec3_storage_interaction.csv`：不同提取物添加量与贮藏温度对油脂氧化稳定性的双因素动力学与相关性数据。
+  * `outputs/ch9_sec1_methods_checklist.csv`：不同实验设计类型的统计方法五要素自查清单；
+  * `outputs/ch9_sec2_table_and_fig_raw.csv`：4 种超声提取工艺（CK, UAE-200W, UAE-350W, UAE-500W，每组 $n=4$ 独立生物学重复）对总酚、总黄酮、DPPH $\text{IC}_{50}$ 与 ABTS 清除率的多指标原始测定数据；
+  * `outputs/ch9_sec3_storage_interaction.csv`：不同提取物添加量与贮藏温度对油脂氧化稳定性的双因素动力学与相关性数据。
 * **配套脚本**：`scripts/ch9_paper_writing_tables_figures_and_reporting.py`
-  * **功能亮点**：该脚本不仅自动完成方差分析、Tukey HSD 紧凑字母标定、输出 CSV 三线表与 600 DPI 出版级双拼图（`scripts/ch9_sec2_publication_figure.png`），还能直接调用 `python-docx` **自动生成一份排版精美的 Word 论文示范手稿（`data/ch9_sample_manuscript_section.docx`）**，内含中英双语 `Materials and Methods`、Word 原生粗细线 APA 三线表、嵌入的 600 DPI 高清复合图版以及自动填入真实统计量的 `Results and Discussion` 范文！
+  * **功能亮点**：该脚本不仅自动完成方差分析、Tukey HSD 紧凑字母标定、输出 CSV 三线表与 600 DPI 出版级双拼图（`outputs/ch9_sec2_publication_figure.png`），还能直接调用 `python-docx` **自动生成一份排版精美的 Word 论文示范手稿（`outputs/ch9_sample_manuscript_section.docx`）**，内含中英双语 `Materials and Methods`、Word 原生粗细线 APA 三线表、嵌入的 600 DPI 高清复合图版以及自动填入真实统计量的 `Results and Discussion` 范文！
 
 ---
 

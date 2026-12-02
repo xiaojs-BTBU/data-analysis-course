@@ -25,6 +25,8 @@ sns.set_theme(style="ticks", font_scale=1.06)
 plt.rcParams['font.sans-serif'] = ['SimHei', 'Microsoft YaHei', 'Noto Sans CJK JP', 'Droid Sans Fallback', 'Arial Unicode MS', 'DejaVu Sans']
 plt.rcParams['axes.unicode_minus'] = False
 plt.rcParams['pdf.fonttype'] = 42
+# 项目约定：所有输出统一写入 outputs/，目录不存在时自动创建
+os.makedirs("outputs", exist_ok=True)
 
 
 def read_csv_safe(filepath):
@@ -70,7 +72,7 @@ def run_section1_correlation():
 
     df_pairs = pd.DataFrame(pair_records)
     print("[两两变量 Pearson 与 Spearman 相关系数对比表]：\n", df_pairs.to_string(index=False))
-    df_pairs.to_csv("data/ch4_sec1_corr_table.csv", index=False, encoding='utf-8-sig')
+    df_pairs.to_csv("outputs/ch4_sec1_corr_table.csv", index=False, encoding='utf-8-sig')
 
     # 绘制下三角冷暖发散相关性矩阵热图 (RdBu_r)
     mask = np.triu(np.ones_like(corr_mat, dtype=bool), k=1)  # 遮盖上三角冗余区域
@@ -92,9 +94,9 @@ def run_section1_correlation():
     plt.xticks(rotation=25, ha='right')
     plt.yticks(rotation=0)
     plt.tight_layout()
-    plt.savefig("scripts/ch4_sec1_corr_heatmap.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch4_sec1_corr_heatmap.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第一节相关性星号热图已保存至: scripts/ch4_sec1_corr_heatmap.png")
+    print("[成功] 第一节相关性星号热图已保存至: outputs/ch4_sec1_corr_heatmap.png")
 
 
 # ==============================================================================
@@ -171,7 +173,7 @@ def run_section2_regression():
     tbl_clean, r2_c, r2adj_c, y_hat, resid, std_resid, leverage = fit_ols_and_vif(df2, clean_cols, 'DPPH_Rate')
     print(f"\n[2. 剔除 Catechin_Deriv 后：稳健多元回归 (R²={r2_c:.4f}, Adj-R²={r2adj_c:.4f}) —— 所有 VIF < 2.0 完全健康！]：")
     print(tbl_clean.to_string(index=False))
-    tbl_clean.to_csv("data/ch4_sec2_regression_table.csv", index=False, encoding='utf-8-sig')
+    tbl_clean.to_csv("outputs/ch4_sec2_regression_table.csv", index=False, encoding='utf-8-sig')
 
     # 3. 绘制标准残差诊断四合一图 (Residuals vs Fitted, Normal Q-Q, Scale-Location, Residuals vs Leverage)
     fig, axes = plt.subplots(2, 2, figsize=(10.5, 8.2), dpi=150)
@@ -208,9 +210,9 @@ def run_section2_regression():
     for ax in axes.flat:
         sns.despine(ax=ax, top=True, right=True)
     plt.tight_layout()
-    plt.savefig("scripts/ch4_sec2_residual_diagnostics.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch4_sec2_residual_diagnostics.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第二节多元回归残差诊断四合一图已保存至: scripts/ch4_sec2_residual_diagnostics.png")
+    print("[成功] 第二节多元回归残差诊断四合一图已保存至: outputs/ch4_sec2_residual_diagnostics.png")
 
 
 # ==============================================================================
@@ -273,7 +275,7 @@ def run_section3_kinetics():
         {"Model": "Second-Order Degradation (花青素二级热降解)", "Key_Parameters": f"C0={popt_2nd[0]:.1f}%, k2={popt_2nd[1]:.5f}", "R2": round(r2_2nd, 4)},
         {"Model": "Modified Gompertz Growth (植物乳杆菌S型生长)", "Key_Parameters": f"K={K_g:.2f}, μm={mu_g:.3f} h^-1, Lag λ={lam_g:.2f} h", "R2": round(r2_gomp, 4)},
     ])
-    kin_df.to_csv("data/ch4_sec3_kinetic_params.csv", index=False, encoding='utf-8-sig')
+    kin_df.to_csv("outputs/ch4_sec3_kinetic_params.csv", index=False, encoding='utf-8-sig')
 
     # 4. 绘制带 95% 预测置信带的双联动力学拟合图
     fig, axes = plt.subplots(1, 2, figsize=(11.8, 4.6), dpi=150)
@@ -308,15 +310,15 @@ def run_section3_kinetics():
                  transform=axes[1].transAxes, fontsize=9.5, bbox=dict(boxstyle='round,pad=0.5', facecolor='#F8F9FA', edgecolor='gray'))
     axes[1].set_title("B. 植物乳杆菌发酵 S 型生长动力学拟合 (Gompertz)", fontsize=11, fontweight='bold')
     axes[1].set_xlabel("发酵时间 Fermentation Time (h)", fontsize=10.5)
-    axes[1].set_ylabel("菌体密度 $\mathrm{OD_{600}}$", fontsize=10.5)
+    axes[1].set_ylabel(r"菌体密度 $\mathrm{OD_{600}}$", fontsize=10.5)
     axes[1].legend(loc='upper left', fontsize=8.5, frameon=True)
 
     for ax in axes:
         sns.despine(ax=ax, top=True, right=True)
     plt.tight_layout()
-    plt.savefig("scripts/ch4_sec3_kinetic_curves.png", dpi=600, bbox_inches='tight')
+    plt.savefig("outputs/ch4_sec3_kinetic_curves.png", dpi=600, bbox_inches='tight')
     plt.close()
-    print("[成功] 第三节非线性动力学拟合曲线图已保存至: scripts/ch4_sec3_kinetic_curves.png")
+    print("[成功] 第三节非线性动力学拟合曲线图已保存至: outputs/ch4_sec3_kinetic_curves.png")
 
 
 if __name__ == '__main__':

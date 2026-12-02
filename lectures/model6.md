@@ -61,7 +61,7 @@
   > **【角色】**：食品化学计量学导师。  
   > **【数据输入】**：读取 `data/ch6_sec1_pca_scaling.csv`。  
   > **【分析逻辑】**：1. 使用 `StandardScaler` 对全部传感器指标执行 Z-score 标准化；2. 执行 PCA 分析，输出各主成分特征值（Eigenvalues）、单个方差贡献率与累积方差贡献率三线表；3. 绘制主成分碎石图（Scree Plot，柱状图展示单主成分贡献率 + 折线图展示累积贡献率）。  
-  > **【输出要求】**：导出 PCA 方差贡献表 CSV，保存 600 DPI 碎石图 `scripts/ch6_sec1_scree_plot.png`。
+  > **【输出要求】**：导出 PCA 方差贡献表 CSV，保存 600 DPI 碎石图 `outputs/ch6_sec1_scree_plot.png`。
 
 ---
 
@@ -85,7 +85,7 @@ PCA 跑完后，会产生两套最重要的数据——**得分（Scores，画�
   > **【角色】**：风味组学可视化专家。  
   > **【数据输入】**：读取 `data/ch6_sec2_biplot_ellipse.csv`。  
   > **【分析逻辑】**：1. 对 25 种香气成分执行 Z-score 标准化与 PCA；2. 绘制带 95% Hotelling's $T^2$ 置信椭圆的二维 PCA 得分图（横纵轴标明 PC1 和 PC2 贡献率百分比）；3. 筛选对主成分贡献最大的 Top 8 关键香气物质，绘制带红色箭头的 PCA Biplot 双标图。  
-  > **【输出要求】**：保存 600 DPI 得分图与双标图至 `scripts/ch6_sec2_pca_biplot.png`。
+  > **【输出要求】**：保存 600 DPI 得分图与双标图至 `outputs/ch6_sec2_pca_biplot.png`。
 
 ---
 
@@ -107,7 +107,7 @@ PCA 跑完后，会产生两套最重要的数据——**得分（Scores，画�
   > **【角色】**：多元聚类分析专家。  
   > **【数据输入】**：读取 `data/ch6_sec3_hca_clustering.csv`。  
   > **【分析逻辑】**：1. 对 18 种游离氨基酸执行 Z-score 标准化；2. 调用 `scipy.cluster.hierarchy.linkage`（采用 `method='ward', metric='euclidean'`）计算层次聚类矩阵；3. 绘制高清树状图（Dendrogram），添加水平切割阈值虚线，验证样品是否按 3 个陈酿年份自然聚为三大簇。  
-  > **【输出要求】**：保存 600 DPI 树状图 `scripts/ch6_sec3_dendrogram.png`。
+  > **【输出要求】**：保存 600 DPI 树状图 `outputs/ch6_sec3_dendrogram.png`。
 
 ---
 
@@ -135,7 +135,7 @@ PCA 跑完后，会产生两套最重要的数据——**得分（Scores，画�
   > **【角色】**：食品真实性鉴伪与代谢组学专家。  
   > **【数据输入】**：读取 `data/ch6_sec4_plsda_vip.csv`。  
   > **【分析逻辑】**：1. 对特征矩阵执行 Z-score 标准化；2. 分别演示 LDA 降维判别与 PLS-DA（`PLSRegression`）建模，计算模型的解释率 $R^2Y$ 与交叉验证预测力 $Q^2$，并执行 200 次置换检验；3. 计算全部 40 个指标的 VIP 得分与 `pg.ttest()` 的 $p$ 值，筛选出 $\text{VIP} > 1.0$ 且 $p < 0.05$ 的鉴伪标志物；4. 绘制 Top 12 标志物的 VIP 得分横向条形图（带 $\text{VIP}=1.0$ 红色虚线）。  
-  > **【输出要求】**：导出 VIP 排名三线表 CSV，保存 600 DPI 图像 `scripts/ch6_sec4_vip_barplot.png`。
+  > **【输出要求】**：导出 VIP 排名三线表 CSV，保存 600 DPI 图像 `outputs/ch6_sec4_vip_barplot.png`。
 
 ---
 

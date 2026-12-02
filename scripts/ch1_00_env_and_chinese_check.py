@@ -18,6 +18,7 @@ import numpy as np                # 科学计算基础库 NumPy，用于数组�
 import pandas as pd               # 表格处理核心库 Pandas，用于读取和整理 Excel / CSV 表格
 import scipy                      # 科学统计计算库 SciPy，提供正态检验、t检验、曲线拟合等核心算法
 import matplotlib                 # 基础绘图库 Matplotlib
+matplotlib.use("Agg")             # 无界面绘图后端：只导出图片文件，不弹窗、不依赖图形界面
 import matplotlib.pyplot as plt   # Matplotlib 的绘图子模块 pyplot，简写为 plt
 import seaborn as sns             # 高级统计可视化库 Seaborn，基于 Matplotlib 封装，一行画美图
 
@@ -92,7 +93,7 @@ def main():
             print(f"[!] 扩展包 {opt_pkg:12s} : 当前环境未安装，脚本将自动启用内置 SciPy/NumPy 权威算法兜底")
 
     # 生成一张同时包含“中文标题、中文图例、特殊符号（℃、μg/mL）与负数坐标（-3.0 ~ +3.0）”的验证图
-    os.makedirs("scripts", exist_ok=True)
+    os.makedirs("outputs", exist_ok=True)   # 项目约定：所有输出统一写入 outputs/
     x = np.linspace(-3.0, 3.0, 200)
     y_norm = (1.0 / np.sqrt(2 * np.pi)) * np.exp(-0.5 * x**2)
 
@@ -125,7 +126,7 @@ def main():
     sns.despine(top=True, right=True)  # 移除上方和右侧多余边框线，符合 SCI 极简美学
     plt.tight_layout()                 # 自动紧凑调整边距，防止文字被裁切
 
-    out_fig = "scripts/ch1_sec0_env_test_plot.png"
+    out_fig = "outputs/ch1_sec0_env_test_plot.png"
     # plt.savefig() 参数详解：
     #   - out_fig            : 导出图片路径与文件名
     #   - dpi=600            : 导出分辨率设为 600 DPI（国际主流 SCI 期刊要求的出版级清晰度）

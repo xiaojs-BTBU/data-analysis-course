@@ -8,14 +8,13 @@
 
 ## 一、 文件夹目录结构
 
-1. **`data/`（全套课堂示范与课后作业数据集，共 53 个 CSV 文件）**
+1. **`data/`（全套课堂示范与课后作业数据集，共 54 个 CSV 文件，只读，不写入任何脚本产物）**
    - **命名规范**：
      - 课堂示范数据集：`ch{章号}_sec{节号}_{主题英文简称}.csv`（例如 `ch3_sec1_one_and_twoway.csv`）
      - 课后作业数据集：`ch{章号}_hw_sec{节号}_{主题英文简称}.csv`（例如 `ch3_hw_sec1_preservation.csv`）
-     - 脚本运行自动导出的统计报表/APA三线表：`ch{章号}_sec{节号}_{结果名称}.csv`
    - **编码规范**：全部采用 `UTF-8-SIG` 编码保存，既支持 Python/R 直接读取，也支持在中文版 Microsoft Excel / WPS 中直接双击打开且绝不乱码。
 
-2. **`scripts/`（零基础超详细逐行注释代码与 600 DPI 出版级图表）**
+2. **`scripts/`（零基础超详细逐行注释代码）**
    - **命名规范**：按“章号 + 核心分析目的”命名，方便师生按图索骥：
      - `ch1_00_env_and_chinese_check.py`：科研环境自检、中文路径/编码与 Matplotlib 中文及负号全局防乱码验证
      - `ch1_01_data_wrangling_and_cleaning.py`：技术重复合并、宽表转 Tidy 长表 (`pd.melt`)、缺失值组内中位数插补与 $3\sigma$/IQR 离群值诊断
@@ -30,7 +29,13 @@
      - **零基础友好**：每一行代码、每一个核心函数参数均配有详尽的中文注释，解释“为什么要这样设”以及“不这样设会踩什么坑”。
      - **双轨权威实现**：同时提供 `pingouin` / `statsmodels` / `scikit-learn` 极简权威调用方式与底层 `scipy` / `numpy` 稳健回退实现，确保任何电脑环境下 100% 零报错运行。
 
-3. **`ppt/`（第 1 ~ 8 章配套教学课件 PPT，基于北京工商大学食品与健康学院模板制作）**
+3. **`outputs/`（所有脚本运行产物，统一出口，可随时删除重跑）**
+   - 统计报表与 APA 三线表：`ch{章号}_sec{节号}_{结果名称}.csv`
+   - 600 DPI 诊断图与出版级图版：`ch{章号}_sec{节号}_{图名}.png`
+   - Word 示范手稿：`ch9_sample_manuscript_section.docx`
+   - 各脚本启动时自动创建该文件夹，不会向 `data/` 或 `scripts/` 写入任何产物。
+
+4. **`ppt/`（第 1 ~ 8 章配套教学课件 PPT，基于北京工商大学食品与健康学院模板制作）**
    - `chapter1_试验设计与数据预处理基础.pptx`
    - `chapter2_假设检验.pptx`
    - `chapter3_因素筛选方差分析与多重比较.pptx`
@@ -40,14 +45,14 @@
    - `chapter7_转录组学数据分析初步.pptx`
    - `chapter8_机器学习与预测模型构建.pptx`
 
-4. **`lectures/`（第 1 ~ 8 章完整版课堂讲义 Markdown）**
+5. **`lectures/`（第 1 ~ 8 章完整版课堂讲义 Markdown）**
    - `model1.md` ~ `model8.md`
 
 ---
 
 ## 二、 快速运行方法
 
-在 Trae IDE 终端或 Anaconda Prompt 中激活环境后，在课程根目录下执行任意脚本即可一键复现全部统计表与 600 DPI 高清配图：
+在 Trae IDE 终端或 Anaconda Prompt 中激活环境后，在课程根目录下执行任意脚本即可一键复现全部统计表与 600 DPI 高清配图，所有产物统一写入 `outputs/`：
 
 ```bash
 python scripts/ch1_00_env_and_chinese_check.py

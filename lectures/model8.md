@@ -56,7 +56,7 @@
   > **【角色】**：机器学习规范化建模导师。  
   > **【数据输入】**：读取 `data/ch8_sec1_cv_splitting.csv`。  
   > **【分析逻辑】**：1. 使用 `train_test_split` 按 8:2 分层抽样（`stratify=y, random_state=42`）切分训练集与独立测试集；2. 使用 `Pipeline` 封装 `StandardScaler` 与分类器；3. 在训练集上执行 5 折交叉验证（`cross_val_score`），打印 5 场模拟考的平均准确率与标准差，并对比不同树深度下的过拟合与欠拟合现象（绘制学习验证曲线）。  
-  > **【输出要求】**：导出交叉验证诊断结果至 `data/ch8_sec1_cv_results.csv`，保存验证曲线图 `scripts/ch8_sec1_overfitting_check.png`。
+  > **【输出要求】**：导出交叉验证诊断结果至 `outputs/ch8_sec1_cv_results.csv`，保存验证曲线图 `outputs/ch8_sec1_overfitting_check.png`。
 
 ---
 
@@ -80,7 +80,7 @@
   > **【角色】**：农产品无损检测机器学习专家。  
   > **【数据输入】**：读取 `data/ch8_sec2_rf_and_svm.csv`。  
   > **【分析逻辑】**：1. 构建随机森林（`RandomForestClassifier`）与支持向量机（`Pipeline: StandardScaler + SVC(kernel='rbf')`）预测等级 `Grade`；2. 构建随机森林回归器（`RandomForestRegressor`）与支持向量回归（`SVR`）定量预测糖度 `Brix`，计算测试集上的决定系数 $R^2$、均方根误差 RMSE 和平均绝对误差 MAE；3. 绘制测试集“真实糖度 vs 预测糖度”的 1:1 对角线散点拟合图。  
-  > **【输出要求】**：导出回归评估表 CSV，保存 600 DPI 回归预测散点图 `scripts/ch8_sec2_regression_pred.png`。
+  > **【输出要求】**：导出回归评估表 CSV，保存 600 DPI 回归预测散点图 `outputs/ch8_sec2_regression_pred.png`。
 
 ---
 
@@ -109,7 +109,7 @@
   > **【角色】**：机器学习成果交付与可视化专家。  
   > **【数据输入】**：读取 `data/ch8_sec3_eval_and_importance.csv`。  
   > **【分析逻辑】**：1. 按 8:2 分层切分训练集与独立测试集；2. 同时训练 RF 与 SVM 模型，汇总导出包含 5-Fold CV Accuracy、Test Accuracy、Precision、Recall、F1-Score 与 ROC-AUC 的 APA 对比三线表；3. 绘制测试集混淆矩阵热图（Confusion Matrix）、RF 与 SVM 同图对比的 ROC 曲线（图例标明各自 AUC 值）、以及 RF Top 10 特征重要性横向条形图，拼装为三联整版评估大图。  
-  > **【输出要求】**：导出性能对比三线表 `data/ch8_sec3_model_comparison.csv`，保存 600 DPI 三合一评估图版 `scripts/ch8_sec3_ml_evaluation_panel.png`。
+  > **【输出要求】**：导出性能对比三线表 `outputs/ch8_sec3_model_comparison.csv`，保存 600 DPI 三合一评估图版 `outputs/ch8_sec3_ml_evaluation_panel.png`。
 
 ---
 
